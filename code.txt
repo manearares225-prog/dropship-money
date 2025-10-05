@@ -1,0 +1,752 @@
+```jsx
+import React, { useState, useEffect } from 'react';
+import { Package, ShoppingBag, Zap, Truck, Globe, TrendingUp, CheckCircle, ArrowRight, Plus, Play, Upload, Download, Settings, Users, BarChart3, Home, Store, CreditCard, ShieldCheck } from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [products, setProducts] = useState([]);
+  const [newProductUrl, setNewProductUrl] = useState('');
+  const [storeName, setStoreName] = useState('My Dropship Store');
+  const [storeUrl, setStoreUrl] = useState('mydropshipstore.com');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [storePublished, setStorePublished] = useState(false);
+
+  // Mock product data
+  const mockProducts = [
+    { id: 1, name: 'Wireless Bluetooth Earbuds', price: 29.99, image: 'https://placehold.co/300x300/4f46e5/white?text=Earbuds', url: 'https://example.com/product1', status: 'Active' },
+    { id: 2, name: 'Smart Fitness Tracker', price: 49.99, image: 'https://placehold.co/300x300/0ea5e9/white?text=Tracker', url: 'https://example.com/product2', status: 'Active' },
+    { id: 3, name: 'Portable Power Bank', price: 34.99, image: 'https://placehold.co/300x300/10b981/white?text=Power+Bank', url: 'https://example.com/product3', status: 'Active' },
+  ];
+
+  // Mock order data
+  const mockOrders = [
+    { id: 1, customer: 'Sarah Johnson', product: 'Wireless Bluetooth Earbuds', status: 'Processing', date: '2023-06-15' },
+    { id: 2, customer: 'Michael Chen', product: 'Smart Fitness Tracker', status: 'Shipped', date: '2023-06-14' },
+    { id: 3, customer: 'Emma Rodriguez', product: 'Portable Power Bank', status: 'Delivered', date: '2023-06-12' },
+  ];
+
+  useEffect(() => {
+    setProducts(mockProducts);
+    setOrders(mockOrders);
+  }, []);
+
+  const handleAddProduct = () => {
+    if (!newProductUrl.trim()) return;
+    
+    setIsLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      const newProduct = {
+        id: products.length + 1,
+        name: `Product ${products.length + 1}`,
+        price: (Math.random() * 50 + 10).toFixed(2),
+        image: `https://placehold.co/300x300/${Math.floor(Math.random()*16777215).toString(16)}/white?text=Product+${products.length + 1}`,
+        url: newProductUrl,
+        status: 'Active'
+      };
+      setProducts([...products, newProduct]);
+      setNewProductUrl('');
+      setIsLoading(false);
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }, 1500);
+  };
+
+  const handleGenerateAd = (productId) => {
+    // Simulate ad generation
+    alert(`TikTok ad generated for product ${productId}!`);
+  };
+
+  const handlePublishStore = () => {
+    setStorePublished(true);
+    alert('Your store has been published! You can now share your store URL.');
+  };
+
+  const handleUpdateOrderStatus = (orderId, newStatus) => {
+    setOrders(orders.map(order => 
+      order.id === orderId ? {...order, status: newStatus} : order
+    ));
+  };
+
+  const stats = [
+    { title: 'Total Products', value: products.length, icon: Package, color: 'bg-blue-500' },
+    { title: 'Active Ads', value: 3, icon: TrendingUp, color: 'bg-green-500' },
+    { title: 'Orders', value: orders.length, icon: ShoppingBag, color: 'bg-purple-500' },
+    { title: 'Revenue', value: '$427.50', icon: BarChart3, color: 'bg-amber-500' },
+  ];
+
+  // Store preview component
+  const StorePreview = () => (
+    <div className="bg-white rounded-xl shadow-sm p-6">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold text-gray-900">{storeName}</h2>
+        <div className="flex items-center space-x-2">
+          <ShieldCheck className="h-5 w-5 text-green-500" />
+          <span className="text-sm text-gray-600">Secure Checkout</span>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {products.map((product) => (
+          <div key={product.id} className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition">
+            <div className="h-48 bg-gray-100 flex items-center justify-center">
+              <img src={product.image} alt={product.name} className="w-full h-full object-contain p-4" />
+            </div>
+            <div className="p-4">
+              <h3 className="font-medium text-gray-900">{product.name}</h3>
+              <div className="mt-2 flex justify-between items-center">
+                <span className="text-lg font-bold text-indigo-600">${product.price}</span>
+                <button className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div className="mt-8 pt-6 border-t border-gray-200">
+        <div className="flex justify-between items-center">
+          <div>
+            <h3 className="font-medium text-gray-900">Shipping & Returns</h3>
+            <p className="text-sm text-gray-600 mt-1">Free shipping on orders over $50</p>
+          </div>
+          <div className="flex space-x-2">
+            <Truck className="h-5 w-5 text-gray-500" />
+            <CreditCard className="h-5 w-5 text-gray-500" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      {/* Header */}
+      <header className="bg-white shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex items-center space-x-3">
+              <div className="bg-indigo-600 p-2 rounded-lg">
+                <ShoppingBag className="h-6 w-6 text-white" />
+              </div>
+              <h1 className="text-xl font-bold text-gray-900">DropshipPro</h1>
+            </div>
+            <div className="flex items-center space-x-4">
+              <button 
+                onClick={handlePublishStore}
+                className={`px-4 py-2 rounded-lg font-medium transition flex items-center ${storePublished ? 'bg-green-100 text-green-800' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}
+              >
+                {storePublished ? (
+                  <>
+                    <CheckCircle className="h-5 w-5 mr-2" />
+                    Store Published
+                  </>
+                ) : (
+                  <>
+                    <Globe className="h-5 w-5 mr-2" />
+                    Publish Store
+                  </>
+                )}
+              </button>
+              <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                <span className="text-indigo-800 font-semibold">U</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-12 gap-6">
+          {/* Sidebar */}
+          <div className="col-span-12 md:col-span-3">
+            <div className="bg-white rounded-xl shadow-sm p-6 sticky top-8">
+              <div className="space-y-1">
+                <button 
+                  onClick={() => setActiveTab('dashboard')}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition ${activeTab === 'dashboard' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <Home className="h-5 w-5" />
+                  <span>Dashboard</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('store')}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition ${activeTab === 'store' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <Store className="h-5 w-5" />
+                  <span>My Store</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('products')}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition ${activeTab === 'products' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <Package className="h-5 w-5" />
+                  <span>Products</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('ads')}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition ${activeTab === 'ads' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <TrendingUp className="h-5 w-5" />
+                  <span>TikTok Ads</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('orders')}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition ${activeTab === 'orders' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <Truck className="h-5 w-5" />
+                  <span>Orders & Delivery</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('analytics')}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition ${activeTab === 'analytics' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <BarChart3 className="h-5 w-5" />
+                  <span>Analytics</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('settings')}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition ${activeTab === 'settings' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <Settings className="h-5 w-5" />
+                  <span>Store Settings</span>
+                </button>
+              </div>
+
+              <div className="mt-8 pt-6 border-t border-gray-200">
+                <div className="flex items-center space-x-3">
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900">Free Forever Plan</p>
+                    <p className="text-sm text-gray-500">All features included • No hidden fees</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="col-span-12 md:col-span-9">
+            {activeTab === 'dashboard' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h2 className="text-2xl font-bold text-gray-900">Welcome to DropshipPro!</h2>
+                      <p className="text-gray-600 mt-2">Your all-in-one solution for dropshipping success</p>
+                    </div>
+                    <button 
+                      onClick={() => setActiveTab('store')}
+                      className="mt-4 md:mt-0 bg-indigo-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-indigo-700 transition flex items-center"
+                    >
+                      <Store className="h-5 w-5 mr-2" />
+                      View Your Store
+                    </button>
+                  </div>
+                </div>
+
+                {/* Stats */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {stats.map((stat, index) => (
+                    <div key={index} className="bg-white rounded-xl shadow-sm p-6">
+                      <div className="flex items-center">
+                        <div className={`${stat.color} p-3 rounded-lg`}>
+                          <stat.icon className="h-6 w-6 text-white" />
+                        </div>
+                        <div className="ml-4">
+                          <p className="text-sm font-medium text-gray-500">{stat.title}</p>
+                          <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Store Preview */}
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900">Your Store Preview</h3>
+                    <button 
+                      onClick={() => setActiveTab('store')}
+                      className="text-indigo-600 hover:text-indigo-800 font-medium flex items-center"
+                    >
+                      View Full Store <ArrowRight className="h-4 w-4 ml-1" />
+                    </button>
+                  </div>
+                  <StorePreview />
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'store' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h2 className="text-2xl font-bold text-gray-900">{storeName}</h2>
+                      <p className="text-gray-600 mt-1">Your live store URL: <span className="font-medium">{storeUrl}</span></p>
+                    </div>
+                    <div className="mt-4 md:mt-0">
+                      <button className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition flex items-center">
+                        <Upload className="h-5 w-5 mr-2" />
+                        Customize Store
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <StorePreview />
+                
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Store Performance</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="text-3xl font-bold text-indigo-600">127</div>
+                      <p className="text-gray-600 mt-1">Visitors Today</p>
+                    </div>
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="text-3xl font-bold text-green-600">8</div>
+                      <p className="text-gray-600 mt-1">Orders Today</p>
+                    </div>
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="text-3xl font-bold text-amber-600">$242.50</div>
+                      <p className="text-gray-600 mt-1">Revenue Today</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'products' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h2 className="text-2xl font-bold text-gray-900">Your Products</h2>
+                      <p className="text-gray-600 mt-1">Add products to your store by pasting URLs</p>
+                    </div>
+                    <div className="mt-4 md:mt-0">
+                      <div className="flex">
+                        <input
+                          type="text"
+                          value={newProductUrl}
+                          onChange={(e) => setNewProductUrl(e.target.value)}
+                          placeholder="Paste product URL here..."
+                          className="px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent w-64"
+                        />
+                        <button
+                          onClick={handleAddProduct}
+                          disabled={isLoading}
+                          className="bg-indigo-600 text-white px-4 py-2 rounded-r-lg font-medium hover:bg-indigo-700 transition flex items-center disabled:opacity-50"
+                        >
+                          {isLoading ? 'Adding...' : 'Add Product'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {showSuccess && (
+                    <div className="mt-4 p-3 bg-green-50 text-green-700 rounded-lg flex items-center">
+                      <CheckCircle className="h-5 w-5 mr-2" />
+                      Product added successfully! Check your store.
+                    </div>
+                  )}
+                </div>
+
+                {/* Products Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {products.map((product) => (
+                    <div key={product.id} className="bg-white rounded-xl shadow-sm overflow-hidden">
+                      <div className="p-4">
+                        <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden rounded-lg bg-gray-200">
+                          <img src={product.image} alt={product.name} className="w-full h-48 object-cover" />
+                        </div>
+                        <div className="mt-4">
+                          <h3 className="text-lg font-medium text-gray-900">{product.name}</h3>
+                          <p className="text-indigo-600 font-semibold mt-1">${product.price}</p>
+                          <div className="mt-3 flex items-center justify-between">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                              {product.status}
+                            </span>
+                            <button 
+                              onClick={() => handleGenerateAd(product.id)}
+                              className="text-indigo-600 hover:text-indigo-800 font-medium flex items-center"
+                            >
+                              Create Ad <ArrowRight className="h-4 w-4 ml-1" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'ads' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h2 className="text-2xl font-bold text-gray-900">TikTok Ad Campaigns</h2>
+                  <p className="text-gray-600 mt-1">Automatically generate high-converting TikTok ads for your products</p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">Ad Templates</h3>
+                      <p className="text-gray-600 mt-1">Choose from our proven ad templates</p>
+                    </div>
+                    <button className="mt-4 md:mt-0 bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition flex items-center">
+                      <Plus className="h-5 w-5 mr-2" />
+                      Create New Ad
+                    </button>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center">
+                        <div className="bg-indigo-100 p-2 rounded-lg">
+                          <Play className="h-5 w-5 text-indigo-600" />
+                        </div>
+                        <div className="ml-4">
+                          <h4 className="font-medium text-gray-900">Before/After Showcase</h4>
+                          <p className="text-sm text-gray-600 mt-1">Show product transformation</p>
+                        </div>
+                      </div>
+                      <div className="mt-4 aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <span className="text-gray-500">Ad Preview</span>
+                      </div>
+                    </div>
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center">
+                        <div className="bg-indigo-100 p-2 rounded-lg">
+                          <Users className="h-5 w-5 text-indigo-600" />
+                        </div>
+                        <div className="ml-4">
+                          <h4 className="font-medium text-gray-900">User Testimonial</h4>
+                          <p className="text-sm text-gray-600 mt-1">Real customer experiences</p>
+                        </div>
+                      </div>
+                      <div className="mt-4 aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <span className="text-gray-500">Ad Preview</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Your Active Campaigns</h3>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                      <div className="flex items-center">
+                        <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16" />
+                        <div className="ml-4">
+                          <h4 className="font-medium text-gray-900">Wireless Earbuds Campaign</h4>
+                          <p className="text-sm text-gray-600">Running • 3 days ago</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-4">
+                        <div className="text-right">
+                          <p className="text-sm text-gray-600">Impressions</p>
+                          <p className="font-medium">12.4K</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-gray-600">CTR</p>
+                          <p className="font-medium">4.2%</p>
+                        </div>
+                        <button className="text-indigo-600 hover:text-indigo-800 font-medium">View Details</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'orders' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h2 className="text-2xl font-bold text-gray-900">Orders & Delivery Management</h2>
+                  <p className="text-gray-600 mt-1">Track and manage all your orders in one place</p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead>
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {orders.map((order) => (
+                          <tr key={order.id}>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm font-medium text-gray-900">#ORD-{order.id}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-gray-900">{order.customer}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-gray-900">{order.product}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              {order.status === 'Processing' && (
+                                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                  {order.status}
+                                </span>
+                              )}
+                              {order.status === 'Shipped' && (
+                                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                  {order.status}
+                                </span>
+                              )}
+                              {order.status === 'Delivered' && (
+                                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                  {order.status}
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-indigo-600">
+                              {order.status === 'Processing' && (
+                                <button 
+                                  onClick={() => handleUpdateOrderStatus(order.id, 'Shipped')}
+                                  className="hover:text-indigo-900"
+                                >
+                                  Mark as Shipped
+                                </button>
+                              )}
+                              {order.status === 'Shipped' && (
+                                <button 
+                                  onClick={() => handleUpdateOrderStatus(order.id, 'Delivered')}
+                                  className="hover:text-indigo-900"
+                                >
+                                  Mark as Delivered
+                                </button>
+                              )}
+                              {order.status === 'Delivered' && (
+                                <span className="text-gray-500">Completed</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Shipping Providers</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="border border-gray-200 rounded-lg p-4 text-center">
+                      <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Truck className="h-8 w-8 text-gray-600" />
+                      </div>
+                      <h4 className="font-medium text-gray-900">Standard Shipping</h4>
+                      <p className="text-sm text-gray-600 mt-1">5-7 business days</p>
+                      <p className="text-sm font-bold text-indigo-600 mt-2">$4.99</p>
+                    </div>
+                    <div className="border border-gray-200 rounded-lg p-4 text-center">
+                      <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Zap className="h-8 w-8 text-gray-600" />
+                      </div>
+                      <h4 className="font-medium text-gray-900">Express Shipping</h4>
+                      <p className="text-sm text-gray-600 mt-1">2-3 business days</p>
+                      <p className="text-sm font-bold text-indigo-600 mt-2">$9.99</p>
+                    </div>
+                    <div className="border border-gray-200 rounded-lg p-4 text-center">
+                      <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Globe className="h-8 w-8 text-gray-600" />
+                      </div>
+                      <h4 className="font-medium text-gray-900">International</h4>
+                      <p className="text-sm text-gray-600 mt-1">7-14 business days</p>
+                      <p className="text-sm font-bold text-indigo-600 mt-2">$14.99</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'analytics' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h2 className="text-2xl font-bold text-gray-900">Store Analytics</h2>
+                  <p className="text-gray-600 mt-1">Track your store performance and customer behavior</p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="bg-white rounded-xl shadow-sm p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Traffic Sources</h3>
+                    <div className="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
+                      <div className="text-center">
+                        <BarChart3 className="h-12 w-12 text-gray-400 mx-auto" />
+                        <p className="mt-2 text-gray-500">Traffic source chart would appear here</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-xl shadow-sm p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Conversion Funnel</h3>
+                    <div className="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
+                      <div className="text-center">
+                        <TrendingUp className="h-12 w-12 text-gray-400 mx-auto" />
+                        <p className="mt-2 text-gray-500">Conversion funnel chart would appear here</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Performing Products</h3>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead>
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Views</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Add to Cart</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Purchases</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Conversion Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        <tr>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm font-medium text-gray-900">Wireless Bluetooth Earbuds</div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">1,248</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">342</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">87</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-green-600 font-medium">6.97%</div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm font-medium text-gray-900">Smart Fitness Tracker</div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">986</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">215</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">54</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-green-600 font-medium">5.48%</div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'settings' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h2 className="text-2xl font-bold text-gray-900">Store Settings</h2>
+                  <p className="text-gray-600 mt-1">Customize your store appearance and settings</p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Store Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Store Name</label>
+                      <input
+                        type="text"
+                        value={storeName}
+                        onChange={(e) => setStoreName(e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Store URL</label>
+                      <div className="flex">
+                        <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 text-gray-500">
+                          https://
+                        </span>
+                        <input
+                          type="text"
+                          value={storeUrl}
+                          onChange={(e) => setStoreUrl(e.target.value)}
+                          className="w-full px-4 py-2 border border-gray-300 rounded-r-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Theme Customization</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="border-2 border-indigo-500 rounded-lg p-4">
+                      <div className="bg-indigo-600 h-4 w-full rounded-t-lg"></div>
+                      <div className="p-3">
+                        <h4 className="font-medium text-gray-900">Modern Blue</h4>
+                        <p className="text-sm text-gray-600 mt-1">Default theme</p>
+                      </div>
+                    </div>
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="bg-green-600 h-4 w-full rounded-t-lg"></div>
+                      <div className="p-3">
+                        <h4 className="font-medium text-gray-900">Fresh Green</h4>
+                        <p className="text-sm text-gray-600 mt-1">Nature inspired</p>
+                      </div>
+                    </div>
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="bg-purple-600 h-4 w-full rounded-t-lg"></div>
+                      <div className="p-3">
+                        <h4 className="font-medium text-gray-900">Royal Purple</h4>
+                        <p className="text-sm text-gray-600 mt-1">Premium look</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Methods</h3>
+                  <div className="flex flex-wrap gap-4">
+                    <div className="flex items-center">
+                      <input type="checkbox" id="paypal" className="h-4 w-4 text-indigo-600 rounded" defaultChecked />
+                      <label htmlFor="paypal" className="ml-2 text-gray-700">PayPal</label>
+                    </div>
+                    <div className="flex items-center">
+                      <input type="checkbox" id="stripe" className="h-4 w-4 text-indigo-600 rounded" defaultChecked />
+                      <label htmlFor="stripe" className="ml-2 text-gray-700">Stripe</label>
+                    </div>
+                    <div className="flex items-center">
+                      <input type="checkbox" id="shopify" className="h-4 w-4 text-indigo-600 rounded" />
+                      <label htmlFor="shopify" className="ml-2 text-gray-700">Shopify Payments</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-white border-t mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <div className="flex items-center space-x-3">
+              <ShoppingBag className="h-6 w-6 text-indigo-600" />
+              <span className="text-lg font-bold text-gray-900">DropshipPro</span>
+            </div>
+            <p className="mt-4 md:mt-0 text-gray-600">© 2023 DropshipPro. All rights reserved. Completely free forever.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
+```
